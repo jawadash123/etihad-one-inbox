@@ -1,0 +1,31 @@
+{
+  "description": "One Inbox: agentic intake for Etihad Town staff, dealers and residents",
+  "engines": {
+    "node": ">=20"
+  },
+  "name": "etihad-one-inbox",
+  "private": true,
+  "scripts": {
+    "build": "npm run build -w @one-inbox/shared && npm run build -w @one-inbox/api && npm run build -w @one-inbox/mcp && npm run build -w @one-inbox/web",
+    "build:api": "npm run build -w @one-inbox/shared && npm run build -w @one-inbox/api",
+    "build:mcp": "npm run build -w @one-inbox/shared && npm run build -w @one-inbox/mcp",
+    "build:shared": "npm run build -w @one-inbox/shared",
+    "build:web": "npm run build -w @one-inbox/web",
+    "dev:api": "npm run build -w @one-inbox/shared && npm run start:dev -w @one-inbox/api",
+    "dev:web": "npm run dev -w @one-inbox/web",
+    "eval": "npm run build -w @one-inbox/shared && npm run eval -w @one-inbox/api",
+    "start:api": "npm run start -w @one-inbox/api",
+    "start:mcp": "npm run start -w @one-inbox/mcp",
+    "start:web": "npm run start -w @one-inbox/web",
+    "typecheck": "npm run build -w @one-inbox/shared && npm run typecheck -w @one-inbox/api && npm run typecheck -w @one-inbox/mcp && npm run typecheck -w @one-inbox/web",
+    "db:generate": "prisma generate --schema prisma/schema.prisma",
+    "db:migrate": "prisma migrate deploy --schema prisma/schema.prisma",
+    "db:migrate:dev": "prisma migrate dev --schema prisma/schema.prisma",
+    "db:seed": "npm run build -w @one-inbox/shared && npm run build -w @one-inbox/api && node apps/api/dist/seed-db.js"
+  },
+  "version": "1.0.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ]
+}

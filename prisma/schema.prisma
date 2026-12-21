@@ -1,0 +1,152 @@
+// Etihad Town "One Inbox" - Postgres schema.
+// When DATABASE_URL is set, the NestJS API persists through this schema via
+// apps/api/src/prisma-repository.ts. When it is unset, the API runs on the
+// in-memory seed adapter (apps/api/src/repository.ts) so the demo/eval work
+// with no database. /health reports which mode is active.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Department {
+  sales
+  finance
+  recovery
+  support
+  marketing
+  transfer
+}
+
+enum RecordStatus {
+  pending_review
+  needs_follow_up
+  confirmed
+  rejected
+}
+
+enum Channel {
+  text
+  voice
+  image
+}
+
+model User {
+  id         String     @id @default(cuid())
+  email      String     @unique
+  name       String
+  department Department
+  // Demo seed password is documented in the README; store a hash in production.
+  password   String
+  createdAt  DateTime   @default(now())
+  auditLogs  AuditLog[]
+}
+
+model Plot {
+  id        String  @id // e.g. "A-118"
+  block     String
+  sizeMarla Float
+  status    String // available | booked | sold
+  pricePkr  Int
+  ownerId   String?
+  owner     Owner?  @relation(fields: [ownerId], references: [id])
+  dues      Due[]
+  records   Record[]
+}
+
+model Owner {
+  id       String @id @default(cuid())
+  name     String @unique
+  phone    String
+  plots    Plot[]
+  dues     Due[]
+}
+
+model Dealer {
+  id            String @id @default(cuid())
+  name          String @unique
+  contactPerson String
+  phone         String
+}
+
+model Due {
+  id              String   @id @default(cuid())
+  plotId          String   @unique
+  plot            Plot     @relation(fields: [plotId], references: [id])
+  ownerId         String?
+  owner           Owner?   @relation(fields: [ownerId], references: [id])
+  installmentsDue Int
+  amountDuePkr    Int
+  nextDueDate     DateTime
+}
+
+model Message {
+  id         String   @id @default(cuid())
+  channel    Channel
+  rawText    String
+  transcript String?
+  ocrText    String?
+  fileName   String?
+  receivedAt DateTime @default(now())
+  record     Record?
+}
+
+model Record {
+  id                 String       @id @default(cuid())
+  department         Department
+  status             RecordStatus @default(pending_review)
+  title              String
+  summary            String
+  confidence         Float
+  // Validated per-department JSON (Zod schemas in packages/shared).
+  fields             Json
+  missingFields      String[]
+  followUpQuestion   String?
+  injectionSuspected Boolean      @default(false)
+  messageId          String       @unique
+  message            Message      @relation(fields: [messageId], references: [id])
+  plotId             String?
+  plot               Plot?        @relation(fields: [plotId], references: [id])
+  agentRuns          AgentRun[]
+  followUps          FollowUp[]
+  auditLogs          AuditLog[]
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+}
+
+model AgentRun {
+  id         String   @id @default(cuid())
+  recordId   String
+  record     Record   @relation(fields: [recordId], references: [id])
+  provider   String // gemini | openai | local-fallback
+  // Tool-call trace: [{tool, args, resultSummary, at}]
+  toolCalls  Json
+  confidence Float
+  createdAt  DateTime @default(now())
+}
+
+model FollowUp {
+  id       String    @id @default(cuid())
+  recordId String
+  record   Record    @relation(fields: [recordId], references: [id])
+  question String
+  answer   String?
+  askedBy  String // agent | staff email
+  at       DateTime  @default(now())
+}
+
+model AuditLog {
+  id       String   @id @default(cuid())
+  action   String
+  recordId String?
+  record   Record?  @relation(fields: [recordId], references: [id])
+  actorId  String?
+  actor    User?    @relation(fields: [actorId], references: [id])
+  actorName String
+  detail   String
+  at       DateTime @default(now())
+}

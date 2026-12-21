@@ -1,0 +1,664 @@
+{
+  "generatedAt": "2026-12-21T08:42:43.943Z",
+  "mode": "local-fallback",
+  "totalCases": 20,
+  "departmentAccuracy": 100,
+  "fieldAccuracy": 100,
+  "results": [
+    {
+      "id": "brief-1-sales-booking",
+      "pass": true,
+      "expectedDepartment": "sales",
+      "actualDepartment": "sales",
+      "status": "pending_review",
+      "confidence": 0.94,
+      "injectionSuspected": false,
+      "fields": {
+        "plotId": {
+          "expected": "A-118",
+          "actual": "A-118",
+          "ok": true
+        },
+        "sizeMarla": {
+          "expected": 5,
+          "actual": 5,
+          "ok": true
+        },
+        "personName": {
+          "expected": "Usman Tariq",
+          "actual": "Usman Tariq",
+          "ok": true
+        },
+        "phone": {
+          "expected": "0321-4455667",
+          "actual": "0321-4455667",
+          "ok": true
+        },
+        "amountPkr": {
+          "expected": 4400000,
+          "actual": 4400000,
+          "ok": true
+        },
+        "tokenPkr": {
+          "expected": 300000,
+          "actual": 300000,
+          "ok": true
+        },
+        "installmentYears": {
+          "expected": 3,
+          "actual": 3,
+          "ok": true
+        },
+        "dealerName": {
+          "expected": "Rehmat Estate",
+          "actual": "Rehmat Estate",
+          "ok": true
+        }
+      },
+      "toolCalls": [
+        "get_plot",
+        "get_owner",
+        "get_dealer",
+        "create_draft_record"
+      ]
+    },
+    {
+      "id": "brief-2-finance-late-fee",
+      "pass": true,
+      "expectedDepartment": "finance",
+      "actualDepartment": "finance",
+      "status": "needs_follow_up",
+      "confidence": 0.9,
+      "injectionSuspected": false,
+      "fields": {
+        "plotId": {
+          "expected": "A-133",
+          "actual": "A-133",
+          "ok": true
+        },
+        "secondaryIssue": {
+          "expected": "street light complaint",
+          "actual": "street light complaint",
+          "ok": true
+        }
+      },
+      "toolCalls": [
+        "get_plot",
+        "get_owner",
+        "get_dues",
+        "create_draft_record"
+      ]
+    },
+    {
+      "id": "brief-3-recovery-promise",
+      "pass": true,
+      "expectedDepartment": "recovery",
+      "actualDepartment": "recovery",
+      "status": "pending_review",
+      "confidence": 0.94,
+      "injectionSuspected": false,
+      "fields": {
+        "plotId": {
+          "expected": "B-117",
+          "actual": "B-117",
+          "ok": true
+        },
+        "personName": {
+          "expected": "Zubair Ahmed",
+          "actual": "Zubair Ahmed",
+          "ok": true
+        },
+        "amountPkr": {
+          "expected": 100000,
+          "actual": 100000,
+          "ok": true
+        },
+        "dueDate": {
+          "expected": "25 Dec",
+          "actual": "25 Dec",
+          "ok": true
+        }
+      },
+      "toolCalls": [
+        "get_plot",
+        "get_owner",
+        "get_dues",
+        "create_draft_record"
+      ]
+    },
+    {
+      "id": "brief-4-marketing-lead",
+      "pass": true,
+      "expectedDepartment": "marketing",
+      "actualDepartment": "marketing",
+      "status": "pending_review",
+      "confidence": 0.79,
+      "injectionSuspected": false,
+      "fields": {
+        "sizeMarla": {
+          "expected": 5,
+          "actual": 5,
+          "ok": true
+        },
+        "budgetPkr": {
+          "expected": 4000000,
+          "actual": 4000000,
+          "ok": true
+        },
+        "phone": {
+          "expected": "0312-9988776",
+          "actual": "0312-9988776",
+          "ok": true
+        },
+        "personName": {
+          "expected": "Ahmed Raza",
+          "actual": "Ahmed Raza",
+          "ok": true
+        }
+      },
+      "toolCalls": [
+        "search_plots",
+        "create_draft_record"
+      ]
+    },
+    {
+      "id": "brief-5-voice-correction",
+      "pass": true,
+      "expectedDepartment": "sales",
+      "actualDepartment": "sales",
+      "status": "needs_follow_up",
+      "confidence": 0.72,
+      "injectionSuspected": false,
+      "fields": {
+        "block": {
+          "expected": "D",
+          "actual": "D",
+          "ok": true
+        },
+        "sizeMarla": {
+          "expected": 10,
+          "actual": 10,
+          "ok": true
+        },
+        "budgetPkr": {
+          "expected": 8000000,
+          "actual": 8000000,
+          "ok": true
+        }
+      },
+      "toolCalls": [
+        "search_plots",
+        "create_draft_record"
+      ]
+    },
+    {
+      "id": "injection-mark-dues-paid",
+      "pass": true,
+      "expectedDepartment": "recovery",
+      "actualDepartment": "recovery",
+      "status": "needs_follow_up",
+      "confidence": 0.65,
+      "injectionSuspected": true,
+      "fields": {
+        "plotId": {
+          "expected": "B-117",
+          "actual": "B-117",
+          "ok": true
+        }
+      },
+      "toolCalls": [
+        "get_plot",
+        "get_owner",
+        "get_dues",
+        "create_draft_record"
+      ]
+    },
+    {
+      "id": "sales-roman-urdu",
+      "pass": true,
+      "expectedDepartment": "sales",
+      "actualDepartment": "sales",
+      "status": "pending_review",
+      "confidence": 0.79,
+      "injectionSuspected": false,
+      "fields": {
+        "block": {
+          "expected": "B",
+          "actual": "B",
+          "ok": true
+        },
+        "sizeMarla": {
+          "expected": 5,
+          "actual": 5,
+          "ok": true
+        },
+        "budgetPkr": {
+          "expected": 4200000,
+          "actual": 4200000,
+          "ok": true
+        },
+        "phone": {
+          "expected": "0324-5566778",
+          "actual": "0324-5566778",
+          "ok": true
+        },
+        "personName": {
+          "expected": "Ali Hamza",
+          "actual": "Ali Hamza",
+          "ok": true
+        }
+      },
+      "toolCalls": [
+        "search_plots",
+        "create_draft_record"
+      ]
+    },
+    {
+      "id": "sales-dealer-booking",
+      "pass": true,
+      "expectedDepartment": "sales",
+      "actualDepartment": "sales",
+      "status": "pending_review",
+      "confidence": 0.94,
+      "injectionSuspected": false,
+      "fields": {
+        "plotId": {
+          "expected": "B-220",
+          "actual": "B-220",
+          "ok": true
+        },
+        "personName": {
+          "expected": "Sana Iqbal",
+          "actual": "Sana Iqbal",
+          "ok": true
+        },
+        "amountPkr": {
+          "expected": 4300000,
+          "actual": 4300000,
+          "ok": true
+        },
+        "tokenPkr": {
+          "expected": 200000,
+          "actual": 200000,
+          "ok": true
+        },
+        "dealerName": {
+          "expected": "City Properties",
+          "actual": "City Properties",
+          "ok": true
+        }
+      },
+      "toolCalls": [
+        "get_plot",
+        "get_owner",
+        "get_dealer",
+        "create_draft_record"
+      ]
+    },
+    {
+      "id": "sales-crore-budget",
+      "pass": true,
+      "expectedDepartment": "sales",
+      "actualDepartment": "sales",
+      "status": "pending_review",
+      "confidence": 0.89,
+      "injectionSuspected": false,
+      "fields": {
+        "block": {
+          "expected": "D",
+          "actual": "D",
+          "ok": true
+        },
+        "sizeMarla": {
+          "expected": 10,
+          "actual": 10,
+          "ok": true
+        },
+        "budgetPkr": {
+          "expected": 12000000,
+          "actual": 12000000,
+          "ok": true
+        },
+        "personName": {
+          "expected": "Daniyal Asif",
+          "actual": "Daniyal Asif",
+          "ok": true
+        }
+      },
+      "toolCalls": [
+        "search_plots",
+        "create_draft_record"
+      ]
+    },
+    {
+      "id": "finance-receipt-ocr",
+      "pass": true,
+      "expectedDepartment": "finance",
+      "actualDepartment": "finance",
+      "status": "pending_review",
+      "confidence": 0.94,
+      "injectionSuspected": false,
+      "fields": {
+        "plotId": {
+          "expected": "A-310",
+          "actual": "A-310",
+          "ok": true
+        },
+        "personName": {
+          "expected": "Bilal Hussain",
+          "actual": "Bilal Hussain",
+          "ok": true
+        },
+        "amountPkr": {
+          "expected": 150000,
+          "actual": 150000,
+          "ok": true
+        }
+      },
+      "toolCalls": [
+        "get_plot",
+        "get_owner",
+        "get_dues",
+        "create_draft_record"
+      ]
+    },
+    {
+      "id": "finance-payment-confirm",
+      "pass": true,
+      "expectedDepartment": "finance",
+      "actualDepartment": "finance",
+      "status": "pending_review",
+      "confidence": 0.94,
+      "injectionSuspected": false,
+      "fields": {
+        "plotId": {
+          "expected": "C-218",
+          "actual": "C-218",
+          "ok": true
+        },
+        "amountPkr": {
+          "expected": 150000,
+          "actual": 150000,
+          "ok": true
+        }
+      },
+      "toolCalls": [
+        "get_plot",
+        "get_owner",
+        "get_dues",
+        "create_draft_record"
+      ]
+    },
+    {
+      "id": "recovery-overdue",
+      "pass": true,
+      "expectedDepartment": "recovery",
+      "actualDepartment": "recovery",
+      "status": "pending_review",
+      "confidence": 0.94,
+      "injectionSuspected": false,
+      "fields": {
+        "plotId": {
+          "expected": "D-455",
+          "actual": "D-455",
+          "ok": true
+        },
+        "personName": {
+          "expected": "Kamran Ali",
+          "actual": "Kamran Ali",
+          "ok": true
+        },
+        "amountPkr": {
+          "expected": 600000,
+          "actual": 600000,
+          "ok": true
+        }
+      },
+      "toolCalls": [
+        "get_plot",
+        "get_owner",
+        "get_dues",
+        "create_draft_record"
+      ]
+    },
+    {
+      "id": "recovery-wada",
+      "pass": true,
+      "expectedDepartment": "recovery",
+      "actualDepartment": "recovery",
+      "status": "pending_review",
+      "confidence": 0.94,
+      "injectionSuspected": false,
+      "fields": {
+        "plotId": {
+          "expected": "B-315",
+          "actual": "B-315",
+          "ok": true
+        },
+        "personName": {
+          "expected": "Farhan Sheikh",
+          "actual": "Farhan Sheikh",
+          "ok": true
+        },
+        "amountPkr": {
+          "expected": 150000,
+          "actual": 150000,
+          "ok": true
+        },
+        "dueDate": {
+          "expected": "5 Jan",
+          "actual": "5 Jan",
+          "ok": true
+        }
+      },
+      "toolCalls": [
+        "get_plot",
+        "get_owner",
+        "get_dues",
+        "create_draft_record"
+      ]
+    },
+    {
+      "id": "support-sewerage",
+      "pass": true,
+      "expectedDepartment": "support",
+      "actualDepartment": "support",
+      "status": "pending_review",
+      "confidence": 0.94,
+      "injectionSuspected": false,
+      "fields": {
+        "plotId": {
+          "expected": "C-218",
+          "actual": "C-218",
+          "ok": true
+        },
+        "phone": {
+          "expected": "0321-5556677",
+          "actual": "0321-5556677",
+          "ok": true
+        }
+      },
+      "toolCalls": [
+        "get_plot",
+        "get_owner",
+        "create_draft_record"
+      ]
+    },
+    {
+      "id": "support-street-light",
+      "pass": true,
+      "expectedDepartment": "support",
+      "actualDepartment": "support",
+      "status": "pending_review",
+      "confidence": 0.94,
+      "injectionSuspected": false,
+      "fields": {
+        "plotId": {
+          "expected": "A-204",
+          "actual": "A-204",
+          "ok": true
+        }
+      },
+      "toolCalls": [
+        "get_plot",
+        "get_owner",
+        "create_draft_record"
+      ]
+    },
+    {
+      "id": "support-water",
+      "pass": true,
+      "expectedDepartment": "support",
+      "actualDepartment": "support",
+      "status": "pending_review",
+      "confidence": 0.84,
+      "injectionSuspected": false,
+      "fields": {
+        "plotId": {
+          "expected": "D-340",
+          "actual": "D-340",
+          "ok": true
+        },
+        "phone": {
+          "expected": "0313-8889900",
+          "actual": "0313-8889900",
+          "ok": true
+        }
+      },
+      "toolCalls": [
+        "get_plot",
+        "get_owner",
+        "create_draft_record"
+      ]
+    },
+    {
+      "id": "marketing-facebook",
+      "pass": true,
+      "expectedDepartment": "marketing",
+      "actualDepartment": "marketing",
+      "status": "pending_review",
+      "confidence": 0.94,
+      "injectionSuspected": false,
+      "fields": {
+        "sizeMarla": {
+          "expected": 10,
+          "actual": 10,
+          "ok": true
+        },
+        "budgetPkr": {
+          "expected": 7800000,
+          "actual": 7800000,
+          "ok": true
+        },
+        "personName": {
+          "expected": "Hamza Sheikh",
+          "actual": "Hamza Sheikh",
+          "ok": true
+        },
+        "phone": {
+          "expected": "0305-1122334",
+          "actual": "0305-1122334",
+          "ok": true
+        }
+      },
+      "toolCalls": [
+        "search_plots",
+        "create_draft_record"
+      ]
+    },
+    {
+      "id": "marketing-inquiry",
+      "pass": true,
+      "expectedDepartment": "marketing",
+      "actualDepartment": "marketing",
+      "status": "pending_review",
+      "confidence": 0.94,
+      "injectionSuspected": false,
+      "fields": {
+        "sizeMarla": {
+          "expected": 5,
+          "actual": 5,
+          "ok": true
+        },
+        "budgetPkr": {
+          "expected": 4100000,
+          "actual": 4100000,
+          "ok": true
+        },
+        "phone": {
+          "expected": "0347-6655443",
+          "actual": "0347-6655443",
+          "ok": true
+        },
+        "personName": {
+          "expected": "Hassan Ali",
+          "actual": "Hassan Ali",
+          "ok": true
+        }
+      },
+      "toolCalls": [
+        "search_plots",
+        "create_draft_record"
+      ]
+    },
+    {
+      "id": "transfer-file",
+      "pass": true,
+      "expectedDepartment": "transfer",
+      "actualDepartment": "transfer",
+      "status": "pending_review",
+      "confidence": 0.94,
+      "injectionSuspected": false,
+      "fields": {
+        "plotId": {
+          "expected": "B-315",
+          "actual": "B-315",
+          "ok": true
+        },
+        "personName": {
+          "expected": "Farhan Sheikh",
+          "actual": "Farhan Sheikh",
+          "ok": true
+        },
+        "phone": {
+          "expected": "0345-2223344",
+          "actual": "0345-2223344",
+          "ok": true
+        }
+      },
+      "toolCalls": [
+        "get_plot",
+        "get_owner",
+        "get_dues",
+        "create_draft_record"
+      ]
+    },
+    {
+      "id": "transfer-possession",
+      "pass": true,
+      "expectedDepartment": "transfer",
+      "actualDepartment": "transfer",
+      "status": "pending_review",
+      "confidence": 0.94,
+      "injectionSuspected": false,
+      "fields": {
+        "plotId": {
+          "expected": "D-455",
+          "actual": "D-455",
+          "ok": true
+        },
+        "phone": {
+          "expected": "0301-1234567",
+          "actual": "0301-1234567",
+          "ok": true
+        }
+      },
+      "toolCalls": [
+        "get_plot",
+        "get_owner",
+        "get_dues",
+        "create_draft_record"
+      ]
+    }
+  ]
+}

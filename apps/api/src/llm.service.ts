@@ -16,6 +16,38 @@ export function activeProvider(): LlmProvider {
   return "local-fallback";
 }
 
+/**
+ * Mime type for Gemini inline audio. Browsers and WhatsApp send a mix
+ * (audio/ogg for WhatsApp voice notes, audio/webm from MediaRecorder,
+ * audio/x-m4a from iPhones); normalise the aliases Gemini rejects and
+ * infer from the extension when the upload has no usable type.
+ */
+function audioMimeType(file: { originalname: string; mimetype: string }): string {
+  const type = (file.mimetype ?? "").split(";")[0].trim().toLowerCase();
+  const aliases: Record<string, string> = {
+    "audio/x-m4a": "audio/mp4",
+    "audio/m4a": "audio/mp4",
+    "audio/mp3": "audio/mpeg",
+    "audio/x-wav": "audio/wav",
+    "audio/wave": "audio/wav",
+  };
+  if (aliases[type]) return aliases[type];
+  if (type.startsWith("audio/")) return type;
+  const ext = file.originalname.split(".").pop()?.toLowerCase();
+  const byExt: Record<string, string> = {
+    ogg: "audio/ogg",
+    opus: "audio/ogg",
+    mp3: "audio/mpeg",
+    m4a: "audio/mp4",
+    mp4: "audio/mp4",
+    wav: "audio/wav",
+    webm: "audio/webm",
+    aac: "audio/aac",
+    flac: "audio/flac",
+  };
+  return (ext && byExt[ext]) || "audio/ogg";
+}
+
 const SYSTEM_PROMPT = `You are the intake agent for Etihad Town's "One Inbox".
 Route each customer/staff message to exactly one department:
 sales, finance, recovery, support (Customer Service and Complaints),
@@ -238,10 +270,27 @@ export class LlmService {
     throw new Error("Gemini tool-calling loop did not finish");
   }
 
-  /** Whisper transcription (OpenAI only). Throws when unavailable. */
+  /**
+   * Speech-to-text for voice notes. Gemini audio understanding when
+   * GEMINI_API_KEY is set (the live deployment), Whisper when only
+   * OPENAI_API_KEY is set. Throws when neither works, so the intake
+   * controller can fall back to a staff follow-up instead of crashing.
+   */
   async transcribe(file: { buffer: Buffer; originalname: string; mimetype: string }): Promise<string> {
+    const prompt =
+      "Transcribe this voice note exactly as spoken. It is a message to a housing society office (Etihad Town) and may mix English, Urdu and Roman Urdu. Preserve the speaker's words, including self-corrections (for example 'Block C... nahi nahi, Block D'), and keep names, plot numbers like A-118, amounts in lac/lakh/crore, dates and phone numbers exact. Return only the transcript, with no translation, summary or commentary.";
+
+    if (process.env.GEMINI_API_KEY) {
+      try {
+        return await this.geminiInlineText(prompt, file.buffer, audioMimeType(file));
+      } catch (err) {
+        if (!process.env.OPENAI_API_KEY) throw err;
+        // Gemini failed but Whisper is available: fall through to it.
+      }
+    }
+
     const apiKey = process.env.OPENAI_API_KEY;
-    if (!apiKey) throw new Error("OPENAI_API_KEY not set");
+    if (!apiKey) throw new Error("No speech-to-text API key configured");
     const form = new FormData();
     form.append(
       "file",
@@ -262,6 +311,49 @@ export class LlmService {
     const data = (await res.json()) as { text?: string };
     if (!data.text) throw new Error("Whisper returned no transcript");
     return data.text;
+  }
+
+  /** Gemini generateContent with one inlineData part (audio or image). */
+  private async geminiInlineText(
+    prompt: string,
+    buffer: Buffer,
+    mimeType: string,
+  ): Promise<string> {
+    const model = process.env.GEMINI_MODEL ?? "gemini-3.5-flash-lite";
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": process.env.GEMINI_API_KEY as string,
+        },
+        body: JSON.stringify({
+          contents: [
+            {
+              role: "user",
+              parts: [
+                { text: prompt },
+                { inlineData: { mimeType, data: buffer.toString("base64") } },
+              ],
+            },
+          ],
+          generationConfig: { temperature: 0 },
+        }),
+      },
+    );
+    if (!res.ok) {
+      throw new Error(`Gemini ${res.status}: ${(await res.text()).slice(0, 200)}`);
+    }
+    const data = (await res.json()) as {
+      candidates?: { content?: { parts?: { text?: string }[] } }[];
+    };
+    const text = (data.candidates?.[0]?.content?.parts ?? [])
+      .map((p) => p.text ?? "")
+      .join("")
+      .trim();
+    if (!text) throw new Error("Gemini returned no text");
+    return text;
   }
 
   /** Vision OCR for receipt/slip/screenshot images (OpenAI or Gemini). */
@@ -303,37 +395,7 @@ export class LlmService {
     }
 
     if (process.env.GEMINI_API_KEY) {
-      const model = process.env.GEMINI_MODEL ?? "gemini-3.5-flash-lite";
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-goog-api-key": process.env.GEMINI_API_KEY,
-          },
-          body: JSON.stringify({
-            contents: [
-              {
-                role: "user",
-                parts: [
-                  { text: prompt },
-                  { inlineData: { mimeType: file.mimetype, data: base64 } },
-                ],
-              },
-            ],
-          }),
-        },
-      );
-      if (!res.ok) throw new Error(`Gemini vision ${res.status}`);
-      const data = (await res.json()) as {
-        candidates?: { content?: { parts?: { text?: string }[] } }[];
-      };
-      const text = (data.candidates?.[0]?.content?.parts ?? [])
-        .map((p) => p.text ?? "")
-        .join("");
-      if (!text) throw new Error("Gemini vision returned no text");
-      return text;
+      return this.geminiInlineText(prompt, file.buffer, file.mimetype);
     }
 
     throw new Error("No vision API key configured");

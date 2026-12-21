@@ -14,10 +14,11 @@ Marketing and Leads, File Transfer and Possession.
 ## How it works
 
 1. **Intake.** Text is pasted in the UI. Voice notes are transcribed with
-   Whisper and images (receipts, deposit slips, bank SMS screenshots) are read
-   with a vision model when an API key is configured. Without a key, file
-   intake still creates a draft record flagged for staff follow-up instead of
-   failing.
+   Gemini audio understanding (`GEMINI_API_KEY`) or Whisper
+   (`OPENAI_API_KEY`), handling English, Urdu and Roman Urdu, and images
+   (receipts, deposit slips, bank SMS screenshots) are read with the same
+   provider's vision model. Without a key, file intake still creates a draft
+   record flagged for staff follow-up instead of failing.
 2. **Agent pipeline.** The agent classifies the department and extracts fields.
    Before drafting, it must call read-only lookup tools (`search_plots`,
    `get_plot`, `get_owner`, `get_dealer`, `get_dues`) to verify the plot,
@@ -67,8 +68,8 @@ npm workspaces monorepo, TypeScript throughout:
 ### LLM providers and the local fallback
 
 Set `GEMINI_API_KEY` or `OPENAI_API_KEY` and the agent uses that provider with
-tool calling and Zod-validated structured output; Whisper transcription and
-vision OCR also use the configured key. With no key set, a deterministic
+tool calling and Zod-validated structured output; voice transcription
+(Gemini audio or Whisper) and vision OCR also use the configured key. With no key set, a deterministic
 Roman-Urdu-aware local extractor runs instead, so the demo and the eval work
 offline. The active provider is shown in the UI and at `GET /health`
 (`provider: "local-fallback"` when no key is set). If a provider call fails,
@@ -230,9 +231,9 @@ messages or about LLM mode, which needs a key to evaluate.
 
 - Without `DATABASE_URL` the data layer is in-memory and records reset on
   API restart; with it, everything persists in PostgreSQL (see above).
-- LLM, Whisper and vision paths are implemented against the provider APIs but
-  were developed and verified without a live key; the verified path is the
-  local extractor.
+- The live deployment runs Gemini extraction, transcription and vision with
+  the configured key; the local extractor remains the offline fallback and is
+  what the eval numbers below measure.
 - Auth is a demo HMAC token with seeded accounts, not production SSO; routes
   are not guarded beyond login.
 - Intake is paste/upload in the UI. There is no WhatsApp Business API

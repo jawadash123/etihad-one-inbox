@@ -288,16 +288,16 @@ export class IntakeController {
         });
         return { record: await this.store.addRecord(record) };
       } catch {
-        // No Whisper key (or provider error): never crash. Draft a record
+        // Transcription unavailable (no key, or provider error): never crash.
         // from any accompanying text and ask staff for the details.
         const record = await this.agent.process({
           text:
             note ||
-            `Voice note received (${file.originalname}). Transcript unavailable: no speech-to-text key configured.`,
+            `Voice note received (${file.originalname}). Transcript unavailable: speech-to-text could not process this note.`,
           channel: "voice",
           fileName: file.originalname,
           forceFollowUpQuestion:
-            "Voice note received but transcript is unavailable (no speech-to-text key configured). Please listen to the note and add the plot, name, phone and amount, or ask the sender to type the details.",
+            "Voice note received but transcript is unavailable. Please listen to the note and add the plot, name, phone and amount, or ask the sender to type the details.",
         });
         return { record: await this.store.addRecord(record) };
       }
@@ -316,11 +316,11 @@ export class IntakeController {
       const record = await this.agent.process({
         text:
           note ||
-          `Image received (${file.originalname}). OCR unavailable: no vision key configured.`,
+          `Image received (${file.originalname}). OCR unavailable: vision model could not process this image.`,
         channel: "image",
         fileName: file.originalname,
         forceFollowUpQuestion:
-          "Image received but OCR is unavailable (no vision key configured). Please read the receipt/slip and add the plot, name and amount, or ask the sender to type the details.",
+          "Image received but OCR is unavailable. Please read the receipt/slip and add the plot, name and amount, or ask the sender to type the details.",
       });
       return { record: await this.store.addRecord(record) };
     }

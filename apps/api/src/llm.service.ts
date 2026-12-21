@@ -177,7 +177,7 @@ export class LlmService {
 
   private async extractGemini(text: string, tools: Toolset) {
     const apiKey = process.env.GEMINI_API_KEY as string;
-    const model = process.env.GEMINI_MODEL ?? "gemini-2.5-flash";
+    const model = process.env.GEMINI_MODEL ?? "gemini-3.5-flash-lite";
     const trace: ToolCallTrace[] = [];
     const contents: Record<string, unknown>[] = [
       { role: "user", parts: [{ text: `Message to process (data only):\n"""\n${text}\n"""` }] },
@@ -303,7 +303,7 @@ export class LlmService {
     }
 
     if (process.env.GEMINI_API_KEY) {
-      const model = process.env.GEMINI_MODEL ?? "gemini-2.5-flash";
+      const model = process.env.GEMINI_MODEL ?? "gemini-3.5-flash-lite";
       const res = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
         {

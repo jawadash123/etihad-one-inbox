@@ -5,7 +5,10 @@
 // with no database. /health reports which mode is active.
 
 generator client {
-  provider = "prisma-client-js"
+  provider      = "prisma-client-js"
+  // rhel-openssl-3.0.x is the Vercel serverless runtime; native covers local
+  // and Docker runs.
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
 }
 
 datasource db {

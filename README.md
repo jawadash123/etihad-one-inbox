@@ -160,6 +160,57 @@ One seeded staff account per department, password `etihad123` for all:
 See `.env.example`: `DATABASE_URL`, `GEMINI_API_KEY`, `OPENAI_API_KEY`,
 `PORT`, `NEXT_PUBLIC_API_URL`. No key is required to run the demo.
 
+## Deploy on Vercel (no card, free tier)
+
+The live deployment is two Vercel projects created from this same GitHub
+repository. No Docker host is involved: the NestJS API runs as a Vercel
+serverless function and the data lives in Neon PostgreSQL.
+
+### 1. API project
+
+- Import the repository, set **Root Directory** to `apps/api`.
+- `apps/api/vercel.json` supplies the rest: install runs `npm install` at the
+  repo root (npm workspaces), the build generates the Prisma client, compiles
+  `@one-inbox/shared` and `@one-inbox/api`, then runs
+  `prisma migrate deploy` against Neon. Every path is rewritten to
+  `apps/api/api/index.js`, a cached Nest/Express handler, so all routes
+  (`/health`, `/auth/login`, `/records`, `/intake/text`, `/intake/file`,
+  `/audit`, `/stats`) work unchanged.
+- **Set the environment variables before the first deploy**, because the
+  build itself needs the database for migrations:
+  - `DATABASE_URL` - the Neon connection string. Use Neon's **direct**
+    (non-pooler) connection string so `prisma migrate deploy` in the build
+    and the runtime queries share one reliable URL at demo scale.
+  - `GEMINI_API_KEY` - optional; without it the local extractor fallback runs.
+- Seeding needs no manual step: on the first request, Nest bootstrap runs the
+  idempotent `seedIfEmpty`, loading reference data and the 12 sample messages
+  only when the database has no records. Later cold starts skip it.
+- Verify with `GET /health`: it should report `provider: "gemini"` (when the
+  key is set) and `database: "postgres"`.
+
+### 2. Web project
+
+- Import the same repository again as a second project, set **Root
+  Directory** to `apps/web`. `apps/web/vercel.json` installs from the repo
+  root workspaces and builds `@one-inbox/web` with the Next.js framework
+  preset.
+- Set `NEXT_PUBLIC_API_URL` to the API project's public URL (for example
+  `https://etihad-one-inbox-api.vercel.app`) **before deploying**, because
+  Next.js inlines it into the browser bundle at build time. If the API URL
+  changes later, update the variable and redeploy the web project.
+
+### Honest limitations of this setup
+
+- Serverless cold starts: the first request after idle boots Nest and may
+  take a few seconds; warm requests are fast. The function `maxDuration` is
+  set to 60 seconds for LLM and file intake calls.
+- Vercel's free tier caps function duration, bandwidth and build minutes;
+  this is a demo-scale deployment, not production hosting.
+- Migrations run on every API build (`prisma migrate deploy` is idempotent),
+  so a broken migration fails the deploy instead of corrupting the database.
+- The MCP server is stdio-only and is not part of the Vercel deployment; run
+  it locally or via Docker Compose as shown above.
+
 ## Eval results
 
 20 labelled messages (the 5 brief examples, a prompt-injection case, Roman
